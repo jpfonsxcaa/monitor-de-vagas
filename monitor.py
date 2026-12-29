@@ -105,7 +105,8 @@ def pontuar(v):
     elif exp=="Obrigatória": teto = 35; m.append("experiência obrigatória limita a nota")
     if not v.get("descricao"):
         teto = min(teto, 70); m.append("sem requisitos lidos: nota limitada até conferir o anúncio")
-    s = max(0, min(s, teto))
+    s = max        if not re.search(r"mina|minera|minerio|beneficiamento|geolog|topograf|manuten|mecanic|producao|industrial|operac|operador|pcm", t):
+        teto = min(teto, 70); m.append("fora de mineração e indústria: nota limitada"), min(s, teto))
     verificar = not bloq and (exp=="Não esclarecida" or form=="Não esclarecida")
     v.update(formacao=form, experiencia=exp, escolaridade=escol, km=km, pontos=s,
              motivos=bloq+m, verificar=verificar,
