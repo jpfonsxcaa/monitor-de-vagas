@@ -1,0 +1,50 @@
+[
+ {
+  "id": "m-1",
+  "titulo": "Programa de Estágio Técnico 2.2026",
+  "empresa": "Usiminas",
+  "cidade": "Itatiaiuçu",
+  "url": "https://www.dreamworkhq.com/job/a262986b-3b38-4efa-ab70-fe2a83fc499b",
+  "descricao": "Requisitos:\nEstar regularmente matriculado em curso Técnico em Química ou Mineração\nDisponibilidade para estagiar 6h diárias por no mínimo 9 meses",
+  "publicada": null,
+  "prazo": null,
+  "modalidade": "on-site",
+  "salario": null
+ },
+ {
+  "id": "m-2",
+  "titulo": "Auxiliar de Mineração - Meio Ambiente",
+  "empresa": "Usiminas",
+  "cidade": "Itatiaiuçu",
+  "url": "https://br.indeed.com/q-vagas-l-itatiaiu%C3%A7u,-mg-vagas.html",
+  "descricao": "Ensino médio completo",
+  "publicada": null,
+  "prazo": null,
+  "modalidade": "on-site",
+  "salario": null
+ },
+ {
+  "id": "m-3",
+  "titulo": "Auxiliar de Operação de Mina",
+  "empresa": "ArcelorMittal",
+  "cidade": "Itatiaiuçu",
+  "url": "https://br.indeed.com/q-trabalhe-conosco-vagas-l-itatiaiu%C3%A7u,-mg-vagas.html",
+  "descricao": "",
+  "publicada": null,
+  "prazo": null,
+  "modalidade": "on-site",
+  "salario": null
+ },
+ {
+  "id": "m-4",
+  "titulo": "Aprendiz Mineração Usiminas 2.2026",
+  "empresa": "Usiminas",
+  "cidade": "Itatiaiuçu",
+  "url": "https://br.indeed.com/q-trabalhe-conosco-vagas-l-itatiaiu%C3%A7u,-mg-vagas.html",
+  "descricao": "",
+  "publicada": null,
+  "prazo": null,
+  "modalidade": "on-site",
+  "salario": null
+ }
+]

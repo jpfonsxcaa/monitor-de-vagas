@@ -1,0 +1,48 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minha frente de vagas</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#eef0f1;--cd:#fff;--tx:#1d2428;--mu:#596770;--hm:#8c3b2a;--am:#f2b705;--ln:#d3d9dc}
+@media(prefers-color-scheme:dark){:root{--bg:#171c1f;--cd:#20272b;--tx:#e8ecee;--mu:#9daab1;--hm:#e08a74;--ln:#353f45}}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Barlow,sans-serif}
+main{max-width:960px;margin:auto;padding:16px}h1,h2,b.n{font-family:"Barlow Condensed",sans-serif}
+h1{font-size:2.4rem;margin:8px 0;border-bottom:6px solid var(--am)}h2{margin:0;font-size:1.4rem}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.r>div{flex:1;min-width:140px}b.n{display:block;font-size:2rem;color:var(--hm)}
+input,select,button{font:inherit;padding:8px;background:var(--cd);color:var(--tx);border:1px solid var(--ln);border-radius:4px}
+article{background:var(--cd);border-left:6px solid var(--ln);padding:12px 16px;margin:10px 0}
+article.Alta{border-color:var(--am)}article.Moderada{border-color:var(--hm)}
+small{color:var(--mu)}a{color:var(--hm);font-weight:600}
+</style><main>
+<h1>Minha frente de vagas</h1><small id="st">Carregando…</small>
+<div class="r" id="num"></div><div class="r" id="fil"></div><div id="lista"></div></main>
+<script>
+const $=i=>document.getElementById(i), esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let fav=[];try{fav=JSON.parse(localStorage.fav||"[]")}catch{}
+let V=[];
+const area=v=>/mina|minera|geolog|topograf|benefici/i.test(v.titulo)?"Mineração":/manuten|mec[aâ]n|produ|industri|operad/i.test(v.titulo)?"Industrial":"Outras";
+const dia=d=>d?new Date(d).toLocaleDateString("pt-BR"):"não informado";
+const sel=(id,nome,vals)=>`<select id="${id}" aria-label="${nome}"><option value="">${nome}</option>${[...new Set(vals)].filter(Boolean).sort().map(x=>`<option>${esc(x)}</option>`).join("")}</select>`;
+function draw(){
+ const g=i=>$(i).value, q=g("q").toLowerCase(), modo=g("ver");
+ const L=V.filter(v=>(modo=="Histórico"?true:modo=="Favoritas"?fav.includes(v.id):v.ativa)
+  &&(!g("cid")||v.cidade==g("cid"))&&(!g("emp")||v.empresa==g("emp"))&&(!g("ar")||area(v)==g("ar"))
+  &&(!g("mod")||v.modalidade==g("mod"))&&(!g("niv")||v.nivel==g("niv"))&&(!+g("sal")||v.salario>=+g("sal"))
+  &&(v.titulo+v.empresa).toLowerCase().includes(q)).sort((a,b)=>b.pontos-a.pontos);
+ $("lista").innerHTML=L.map(v=>`<article class="${v.nivel}">
+ <h2>${v.pontos}% · ${esc(v.titulo)}</h2>${esc(v.empresa)}, ${esc(v.cidade)} ${v.km!=null?`(~${v.km} km em linha reta)`:""}
+ <div>Compatibilidade ${v.nivel.toLowerCase()}${v.verificar?" · <strong>precisa verificar</strong>":""}${v.ativa?"":" · saiu da busca"}</div>
+ <div>Formação: ${v.formacao} · Experiência: ${v.experiencia} · Escolaridade: ${v.escolaridade}</div>
+ <small>Publicada: ${dia(v.publicada)} · Prazo: ${dia(v.prazo)} · Salário: ${v.salario?"R$ "+v.salario:"não informado"} · ${v.fonte}${v.fonte=="Cadastro manual"?" (confirme se ainda está aberta)":""}</small>
+ <details><summary>Requisitos e motivo da nota</summary><p>${esc(v.descricao.replace(/<[^>]+>/g," "))||"Abra o anúncio para ler os requisitos."}</p><ul>${v.motivos.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></details>
+ ${/^https?:/.test(v.url)?`<a href="${esc(v.url)}" target="_blank" rel="noopener">Ver anúncio</a>`:""}
+ <button data-f="${esc(v.id)}">${fav.includes(v.id)?"Remover dos favoritos":"Salvar vaga"}</button></article>`).join("")||"<p>Nenhuma vaga com esses filtros. Limpe um filtro ou veja o histórico.</p>";
+}
+fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+ V=d.vagas;const a=V.filter(v=>v.ativa);
+ $("st").textContent="Atualizado em "+new Date(d.atualizado).toLocaleString("pt-BR")+". Fontes: "+Object.entries(d.fontes).map(x=>x.join(" ")).join("; ");
+ $("num").innerHTML=[[a.length,"vagas ativas"],[a.filter(v=>Date.now()-new Date(v.vista_em)<864e5).length,"detectadas nas últimas 24 h"],[a.filter(v=>v.nivel=="Alta").length,"de alta compatibilidade"]].map(([n,t])=>`<div><b class="n">${n}</b>${t}</div>`).join("");
+ $("fil").innerHTML='<input id="q" placeholder="Buscar cargo ou empresa">'+sel("cid","Cidade",V.map(v=>v.cidade))+sel("emp","Empresa",V.map(v=>v.empresa))+sel("ar","Área",V.map(area))+sel("mod","Modalidade",V.map(v=>v.modalidade))+sel("niv","Compatibilidade",["Alta","Moderada","Baixa"])+'<input id="sal" type="number" placeholder="Salário mínimo"><select id="ver" aria-label="Ver"><option>Ativas</option><option>Favoritas</option><option>Histórico</option></select>';
+ $("fil").oninput=draw;draw();
+}).catch(()=>$("st").textContent="Não foi possível ler data.json. Rode monitor.py e abra pelo servidor (python -m http.server -d docs).");
+$("lista").onclick=e=>{const i=e.target.dataset.f;if(!i)return;fav=fav.includes(i)?fav.filter(x=>x!=i):[...fav,i];try{localStorage.fav=JSON.stringify(fav)}catch{}draw()};
+</script></html>
